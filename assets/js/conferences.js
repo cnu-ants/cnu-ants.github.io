@@ -271,6 +271,7 @@
 
   function render(state) {
     var now = Date.now();
+    var thisYear = new Date(now).getFullYear();
     var upcoming = [];
     var past = [];
     var listed = {};
@@ -280,6 +281,11 @@
         return;
       }
       if (!row.parsed) {
+        // TBD means "not announced yet" only for this year's or a later edition.
+        // Older editions left at TBD upstream (e.g. FSE 2023) are stale; drop them.
+        if (row.year && row.year < thisYear) {
+          return;
+        }
         upcoming.push(row);
         listed[row.title] = true;
         return;
